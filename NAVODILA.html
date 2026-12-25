@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>PrestaShop za Codex</title>
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:680px;margin:48px auto;padding:0 20px;color:#1d2327;background:#fff}h1{font-size:32px;line-height:1.2;margin-bottom:8px}h2{font-size:21px;margin-top:40px}code{background:#eef1f3;padding:2px 6px;border-radius:4px;font-size:.9em;overflow-wrap:anywhere}li{margin:8px 0}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid #d5dadd;vertical-align:top}</style></head><body>
+<h1>PrestaShop za Codex</h1>
+<p>Codex se s tem lahko pogovarja z vašo trgovino ali več trgovinami: išče izdelke, bere zalogo in naročila, izvaža podatke in, če dovoliš, tudi spreminja. Kaj boš z njim počel, je tvoja stvar.</p>
+
+<h2>1. Ustvari ključ v PrestaShopu</h2>
+<ol>
+<li>Odpri <b>Napredni parametri &gt; Spletna storitev</b> (Advanced Parameters &gt; Webservice).</li>
+<li>Vklopi spletno storitev in shrani.</li>
+<li>Dodaj nov ključ, klikni <b>Generiraj</b> in v opis napiši »Codex«.</li>
+<li>Za začetek obkljukaj samo stolpec <b>GET</b> pri teh vrsticah:<br><code>products</code> <code>combinations</code> <code>stock_availables</code> <code>categories</code> <code>manufacturers</code> <code>suppliers</code> <code>specific_prices</code> <code>product_options</code> <code>product_option_values</code> <code>product_features</code> <code>product_feature_values</code> <code>images</code> <code>languages</code> <code>tax_rule_groups</code></li>
+<li>Če imate <b>več trgovin</b>, dodaj GET še za <code>shops</code> in <code>shop_urls</code>. Pri ključu obkljukaj vse trgovine, ki naj jih Codex vidi (Povezava s trgovino / Shop association).</li>
+<li>Če želiš tudi pregled prodaje, dodaj GET za <code>orders</code>, <code>order_details</code> in <code>order_states</code>.</li>
+</ol>
+<p><b>Pusti prazno:</b> <code>customers</code>, <code>addresses</code>, <code>employees</code> in <code>configurations</code>.</p>
+
+<h2>2. Namesti</h2>
+<ol>
+<li>Razširi ZIP v običajno mapo. Ne zaganjaj ga kar iz ZIP-a.</li>
+<li>Dvoklikni <code>install.cmd</code>. Če te Windows opozori, pred zagonom preveri izvor datotek. Če manjka Node.js, ti povem, kako ga dobiš.</li>
+<li>Vpiši naslov trgovine in ključ. Če je v istem PrestaShopu več trgovin, jih namestitev najde sama. Če ima druga trgovina svoj PrestaShop, na vprašanje o še eni trgovini odgovori <b>d</b> in vpiši njen naslov in ključ.</li>
+<li>Izberi »samo brati«.</li>
+<li>Zapri in znova odpri Codex.</li>
+</ol>
+
+<h2>3. Poskusi</h2>
+<ul>
+<li>»Preveri povezavo s trgovino in povej, kaj lahko delaš.«</li>
+<li>»Kateri aktivni izdelki nimajo opisa?«</li>
+<li>»Katere velikosti so razprodane?«</li>
+<li>»Kateri izdelki so v eni trgovini aktivni, v drugi pa ne?« (če jih imate več)</li>
+<li>»Izvozi vse zračnice z referenco, ceno in zalogo.«</li>
+</ul>
+
+<h2>Ko boš želel še spreminjati</h2>
+<p>Ključu v PrestaShopu dodaj <b>PUT</b> in <b>PATCH</b> (PATCH obstaja od različice 8) pri <code>products</code> in <code>stock_availables</code>, za nove zapise pa <b>POST</b>. Potem znova zaženi <code>install.cmd</code> in izberi 2.</p>
+<p>Codex ti pred vsako spremembo pokaže staro in novo vrednost. Shrani šele, ko potrdiš. Če v Codexu izbereš poln dostop brez vprašanj, se okno za potrditev ne pokaže, zato za delo s trgovino pusti običajni način. Najprej poskusi na enem izdelku in imej varnostno kopijo trgovine.</p>
+
+<h2>Če imate več trgovin</h2>
+<p>Povej, za katero gre, na primer »v trgovina.si zvišaj ceno«. Če ne poveš, te Codex vpraša. Ime trgovine je vedno napisano v predogledu in v oknu za potrditev.</p>
+<p>V skupnem PrestaShopu ima vsaka trgovina svojo ceno, ime, opis in vidnost izdelka. Referenca, EAN, teža, znamka in kategorije izdelka pa so <b>skupne</b>. Kadar sprememba velja tudi drugje, v potrditvi piše <b>ALSO CHANGES</b> in ime druge trgovine.</p>
+
+<h2>Dobro je vedeti</h2>
+<table>
+<tr><th>Kam gredo podatki</th><td>Kar Codex prebere iz trgovine, gre k OpenAI. Pri naročilih in strankah so to osebni podatki, zato se o tem odloči podjetje.</td></tr>
+<tr><th>Kje je ključ</th><td>Samo na tvojem računalniku, v <code>.prestashop-connector\config.json</code> v tvoji uporabniški mapi, kot navadno besedilo. Ne lepi ga v pogovor.</td></tr>
+<tr><th>Kaj je bilo spremenjeno</th><td>Vprašaj »Kaj si nazadnje spremenil v trgovini?« Stare vrednosti so shranjene.</td></tr>
+<tr><th>Izklop</th><td>V PrestaShopu ključ izklopi ali izbriši in dostopa takoj ni več.</td></tr>
+<tr><th>Odstranitev</th><td>V tej mapi zaženi <code>install.cmd --uninstall</code>.</td></tr>
+</table>
+</body></html>
