@@ -45,20 +45,47 @@ Sledi navodilom v brskalniku. Namestitveni program je v mapi `prestashop-codex`.
 
 ¹ Za prodajo omogoči GET še za `orders`, `order_details` in `order_states`, če imaš dovoljenje za obdelavo podatkov o naročilih.
 
-<details>
-<summary>Kako deluje povezava?</summary>
+### Od vprašanja do naročila
+
+Začni s pregledom prodaje iz zgornje tabele. Nato nadaljuj v istem pogovoru.
+
+> Pokaži samo zračnice, pri katerih je prodaja v zadnjih 30 dneh presegla trenutno zalogo. Koliko kosov bi morali dokupiti, da bi zaloga zadoščala za še en tak mesec?
+
+> Pripravi CSV za dobavitelja s šifro, nazivom in predlagano količino. Naročila ne oddaj.
+
+To je preprost predlog na podlagi prodaje v PrestaShopu. Pred naročilom preveri še odprta naročila pri dobavitelju in morebitno prodajo zunaj spletne trgovine.
+
+### Predogled spremembe cene
+
+Če imaš omogočeno pisanje, v spodnjem primeru uporabi ime svoje trgovine in šifro svojega izdelka.
+
+> V maloprodaji pripravi predogled spremembe cene izdelka ZR-700 na 7,20 € brez DDV. Pokaži staro in novo ceno ter povej, ali sprememba vpliva tudi na veleprodajo. Za zdaj ne shrani ničesar.
+
+## Kako deluje povezava
+
+Codex prebere navodila v `SKILL.md` in zažene lokalni strežnik MCP. Ta uporablja vgrajeni vmesnik PrestaShop Webservice. Na strežnik trgovine ni treba namestiti dodatnega modula.
 
 ```mermaid
 flowchart TD
-    A["Tvoje vprašanje"] --> B["Codex"]
-    B <-->|"Orodja MCP"| C["Povezovalnik na tvojem računalniku"]
-    C <-->|"PrestaShop API"| D["Trgovina na drobno"]
-    C <-->|"PrestaShop API"| E["Veleprodaja"]
+    subgraph Local["Na tvojem računalniku"]
+        Skill["SKILL.md · navodila"] -.-> Client["Codex"]
+        Client <-->|"MCP · JSON-RPC prek stdio"| Server["server.mjs · Node.js"]
+        Config["config.json · naslov, ključ, način"] --> Server
+        Server --> Read["Branje · GET"]
+        Server --> Preview["Predogled spremembe"]
+        Preview -->|"Potrditev in preverjanje"| Write["Zapis · PATCH, PUT, POST ali DELETE"]
+    end
+    Read <-->|"HTTPS"| API["PrestaShop Webservice · /api/"]
+    Write -->|"HTTPS in XML"| API
+    API -->|"id_shop = 1"| ShopA["Maloprodaja"]
+    API -->|"id_shop = 2"| ShopB["Veleprodaja"]
 ```
 
-Povezovalnik deluje na tvojem računalniku in uporablja spletno storitev PrestaShop. Deluje z eno ali več trgovinami. Preizkušen je bil na PrestaShopu 1.7.8.11, 8.2.9 in 9.2.2.
+Diagram prikazuje dve trgovini v eni namestitvi. Številki `id_shop` sta primera. Nekateri podatki, kot sta šifra izdelka in EAN, so skupni obema trgovinama. Pri ločenih namestitvah ima vsaka svoj naslov API in ključ. Povezovalnik deluje tudi z eno samo trgovino.
 
-</details>
+Pri spremembi Codex najprej pokliče `prestashop_preview_changes`. Predogled še ničesar ne zapiše v trgovino. Ob klicu `prestashop_apply_changes` povezovalnik preveri potrditev in pred posodobitvijo znova prebere zapis. Če se je vrednost vmes spremenila, zahtevaj nov predogled.
+
+Preizkušeno na PrestaShopu 1.7.8.11, 8.2.9 in 9.2.2.
 
 ## Dostop in zasebnost
 
