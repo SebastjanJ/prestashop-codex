@@ -1,0 +1,2 @@
+# Preserve the Windows launcher bytes in both Git checkouts and raw downloads.
+*.cmd -text

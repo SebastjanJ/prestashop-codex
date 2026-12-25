@@ -1,22 +1,52 @@
 # PrestaShop za Codex
 
-Vprašaj svojo trgovino v slovenščini. Codex lahko poišče izdelek, preveri zalogo po velikostih, primerja dve trgovini ali pripravi tabelo za naročilo pri dobavitelju.
+**Kaj bi vprašal svojo trgovino?** V slovenščini preveri zalogo, primerjaj maloprodajo in veleprodajo ali pripravi seznam izdelkov za naslednje naročilo.
 
-> Katere zračnice so na zalogi v obeh trgovinah? Če si delita zalogo, jo upoštevaj samo enkrat.
+> Katere zračnice smo v zadnjih 30 dneh prodali vsaj desetkrat, zdaj pa imamo na zalogi manj kot tri kose?
 
-> Katere izdelke smo v zadnjih 30 dneh prodali vsaj desetkrat, zdaj pa imamo na zalogi manj kot tri kose?
+## Prvi zagon v Windows
 
-**[Prenesi za Windows](https://github.com/SebastjanJ/prestashop-codex/archive/refs/heads/main.zip)** · [Kako deluje](#kako-deluje)
+Na računalniku odpri [Codex](https://developers.openai.com/codex/app/) in v nov pogovor prilepi spodnje besedilo. **Ključ za PrestaShop vpiši samo v namestitveni program.**
 
-## Začni tukaj
+```text
+Pomagaj mi pripraviti povezavo s PrestaShopom. Odgovarjaj v slovenščini.
+Prenesi https://github.com/SebastjanJ/prestashop-codex v novo lokalno mapo.
+Preveri, ali imam Node.js 18 ali novejši. Če ga nimam, mi pomagaj namestiti različico LTS.
+Odpri NAVODILA.html v brskalniku in pokaži mapo z datoteko install.cmd.
+Namestitev bom zagnal sam. Ne sprašuj me po ključu in ne odpiraj datoteke s ključi.
+```
 
-1. Na računalniku potrebuješ [Codex](https://developers.openai.com/codex/app/) in [Node.js LTS](https://nodejs.org/).
-2. Razširi preneseno datoteko ZIP. V mapi odpri **NAVODILA.html**. Tam je seznam dovoljenj za ključ v PrestaShopu.
-3. V PrestaShopu ustvari ključ samo z dovoljenji **GET**. Za pregled prodaje potrebuješ še dostop do naročil, njihovih postavk in stanj.
-4. Dvoklikni **install.cmd**, vnesi naslov trgovine in ključ ter izberi **samo branje**. Ključ vnesi samo v namestitveni program.
-5. Znova zaženi Codex in vprašaj **»Katere trgovine vidiš in do katerih podatkov imaš dostop?«**
+1. V PrestaShopu po navodilih ustvari ključ samo za branje (**GET**). Za začetek zadoščata katalog in zaloga.
+2. Dvoklikni **install.cmd**, vnesi naslov trgovine in ključ ter izberi **1 – samo brati**.
+3. Zapri in znova odpri Codex. V novem pogovoru vprašaj **»Katere trgovine vidiš in katere podatke lahko bereš?«**
 
-## Kako deluje
+<details>
+<summary>Ročna namestitev z Gitom</summary>
+
+Potrebuješ [Git](https://git-scm.com/downloads/win), [Node.js LTS](https://nodejs.org/) in Codex. V PowerShellu zaženi naslednje ukaze.
+
+```powershell
+git clone https://github.com/SebastjanJ/prestashop-codex.git
+cd prestashop-codex
+Start-Process .\NAVODILA.html
+```
+
+Sledi navodilom v brskalniku. Namestitveni program je v mapi `prestashop-codex`.
+
+</details>
+
+## Poskusi v svoji trgovini
+
+| Kaj te zanima | Vprašaj Codex |
+| --- | --- |
+| Zaloga | Katere zračnice imajo na zalogi samo še en ali dva kosa? Dodaj šifro in velikost. |
+| Dve trgovini | Kateri izdelki so aktivni samo v eni trgovini? Razvrsti jih po znamki. |
+| Prodaja¹ | Za vsako zračnico primerjaj število prodanih kosov v zadnjih 30 dneh s trenutno zalogo. Izpusti preklicana naročila. Skupno zalogo štej samo enkrat. |
+
+¹ Za prodajo omogoči GET še za `orders`, `order_details` in `order_states`, če imaš dovoljenje za obdelavo podatkov o naročilih.
+
+<details>
+<summary>Kako deluje povezava?</summary>
 
 ```mermaid
 flowchart TD
@@ -26,10 +56,12 @@ flowchart TD
     C <-->|"PrestaShop API"| E["Veleprodaja"]
 ```
 
-Dovolj je ena trgovina. Če jih imaš več, pri spremembah povej, za katero gre. Nekatera polja so v skupnem PrestaShopu skupna vsem trgovinam.
+Povezovalnik deluje na tvojem računalniku in uporablja spletno storitev PrestaShop. Deluje z eno ali več trgovinami. Preizkušen je bil na PrestaShopu 1.7.8.11, 8.2.9 in 9.2.2.
 
-**Zasebnost.** Ključ je v uporabniški mapi v datoteki `.prestashop-connector/config.json` v navadnem besedilu. Ne lepi ga v pogovor. Podatki, ki jih Codex prejme iz trgovine, se lahko pošljejo v obdelavo OpenAI. Začni s katalogom in zalogo. Dostop do naročil omogoči le, če imaš za to dovoljenje.
+</details>
 
-**Spremembe.** Ključ s pravicami GET omogoča samo branje. Če pozneje omogočiš pisanje, najprej preveri predogled in trgovino. Ob polnem dostopu brez potrjevanja lahko Codex spremembo izvede brez dodatnega okna za potrditev.
+## Dostop in zasebnost
 
-**Izklop.** V PrestaShopu onemogoči ključ. Za odstranitev povezovalnika v ukazni vrstici v razširjeni mapi zaženi `install.cmd --uninstall`. Nastavitve, zgodovina in izvozi ostanejo na računalniku.
+- **Ključ** je shranjen kot navadno besedilo v `%USERPROFILE%\.prestashop-connector\config.json`. Ne pošiljaj ga v pogovor. Podatki, ki jih Codex pridobi iz trgovine, se lahko pošljejo v obdelavo OpenAI.
+- **Samo branje** zagotoviš tako, da ključu v PrestaShopu dodeliš samo GET. Če pozneje omogočiš pisanje, preveri trgovino in predogled spremembe. Ob polnem dostopu brez potrjevanja lahko Codex spremembo izvede brez dodatnega okna za potrditev.
+- **Dostop prekineš** tako, da v PrestaShopu onemogočiš ključ. Za odstranitev povezovalnika v PowerShellu v mapi projekta zaženi `.\install.cmd --uninstall`. Nastavitve, zgodovina in izvozi ostanejo na računalniku.
